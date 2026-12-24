@@ -32,8 +32,15 @@ button,.dugme{display:inline-block;background:var(--acc);color:var(--on);border:
 <main id="ekran"></main>
 <script type="module">
 // ===== AYARLAR =====
-// Firebase ayarlarını buraya yapıştıracağız. null iken puan ve yorumlar yalnızca bu telefonda kalır.
-const FIREBASE = null;
+// Puan ve yorumlar bu Firebase projesinde tutulur.
+const FIREBASE = {
+  apiKey: "AIzaSyCoW4kzA3JH8DI7riomtyF9Ap6T3vO65jM",
+  authDomain: "oyun-magazasi.firebaseapp.com",
+  projectId: "oyun-magazasi",
+  storageBucket: "oyun-magazasi.firebasestorage.app",
+  messagingSenderId: "925445050536",
+  appId: "1:925445050536:web:f4892afb171d72e7dcf29d"
+};
 
 // "surum" değişince "Güncelle" butonu çıkar. Fotoğraf/video için dosya adlarını listeye yaz.
 const OYUNLAR = [
