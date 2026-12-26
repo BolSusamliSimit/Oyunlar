@@ -20,6 +20,10 @@ button,.dugme{display:inline-block;background:var(--acc);color:var(--on);border:
 .kapak img{width:100%;height:100%;object-fit:cover}
 .ust{display:flex;gap:16px;margin:14px 0}
 .tam{display:block;text-align:center;width:100%}
+.kisa{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.secenek{display:flex;gap:10px}
+.secenek .dugme{flex:1;text-align:center;padding-left:8px;padding-right:8px}
+.oyna{background:none;color:var(--acc);border:2px solid var(--acc)}
 .galeri{display:flex;gap:10px;overflow-x:auto}
 .galeri img,.galeri video{height:260px;border-radius:12px}
 .yildiz{background:none;color:var(--acc);padding:4px 8px;font-size:2rem}
@@ -44,12 +48,13 @@ const FIREBASE = {
 
 // "surum" değişince "Güncelle" butonu çıkar. Fotoğraf/video için dosya adlarını listeye yaz.
 const OYUNLAR = [
-  {id:"lahmacun", ad:"Lahmacun Clicker", aciklama:"Lahmacuna tıkla!!!", surum:"1.0", kapak:"lahmacun.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Lahmacun.Clicker.V1.apk", fotograflar:[], videolar:[]},
+  {id:"lahmacun", web:"https://bolsusamlisimit.github.io/LahmacunClicker/", ad:"Lahmacun Clicker", aciklama:"Lahmacuna tıkla!!!", surum:"1.0", kapak:"lahmacun.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Lahmacun.Clicker.V1.apk", fotograflar:[], videolar:[]},
   {id:"minnos", ad:"Minnoş Evi", aciklama:"Kedileri besle ve eğlen!!!", surum:"0.2", kapak:"minnos.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Minno__Evi_v0.2_1797525405576.apk", fotograflar:[], videolar:[]},
   {id:"nine", ad:"Nine'nin Evi", aciklama:"Granny tarzında korku oyunu!", surum:"0.1", kapak:"nine.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Nine_nin_Evi_v0.1_1797169044287.apk", fotograflar:[], videolar:[]},
   {id:"cizim", ad:"Online Çizim", aciklama:"Arkadaşlarınla beraber çiz ve eğlen. 3 boyutlu odalarda kendi tablolarına bak, arkadaşlarının odalarına gir ve onların da tablolarına bak. (Lütfen uygunsuz şekilde konuşmayın!)", surum:"3.0", kapak:"cizim.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Online.Cizim.V3.apk", fotograflar:[], videolar:[]},
-  {id:"borsa", ad:"Sanal Borsa", aciklama:"Gerçekçi bir borsa simülatörü. (Oyun sanal parayla oynanır.)", surum:"2.0", kapak:"borsa.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Sanal.Borsa.V2.apk", fotograflar:[], videolar:[]},
-  {id:"urbex", ad:"Urbex", aciklama:"Gerçekçi bir urbex simülatörü.", surum:"0.1", kapak:"urbex.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Urbex_v0.1_1797753257907.apk", fotograflar:[], videolar:[]}
+  {id:"borsa", web:"https://bolsusamlisimit.github.io/SanalBorsa/", ad:"Sanal Borsa", aciklama:"Gerçekçi bir borsa simülatörü. (Oyun sanal parayla oynanır.)", surum:"2.0", kapak:"borsa.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Sanal.Borsa.V2.apk", fotograflar:[], videolar:[]},
+  {id:"urbex", ad:"Urbex", aciklama:"Gerçekçi bir urbex simülatörü.", surum:"0.1", kapak:"urbex.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Urbex_v0.1_1797753257907.apk", fotograflar:[], videolar:[]},
+  {id:"fener", ad:"Deniz Feneri", aciklama:"Yaptığım ilk hikayeli oyun. Hikayesi hoşunuza gitmeyebilir ve kısa bir hikaye, sadece hikayeli bir oyun yapsam nasıl olur diye merak ettiğim için yaptığım bir oyun.", surum:"0.1", kapak:"fener.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Deniz_Feneri_v0.1_1798315582312.apk", fotograflar:[], videolar:[]}
 ];
 
 // ===== VERİ =====
@@ -131,7 +136,7 @@ function anaSayfa() {
     .map(o => {
       const puan = el("p", {}, "");
       hazir.then(() => depo.getir(o.id)).then(v => puan.textContent = ortalama(v)).catch(() => {});
-      return el("a", {className:"kart", href:"#/" + o.id}, kapakYap(o), el("div", {}, el("h2", {}, o.ad), el("p", {}, o.aciklama), puan));
+      return el("a", {className:"kart", href:"#/" + o.id}, kapakYap(o), el("div", {}, el("h2", {}, o.ad), el("p", {className:"kisa"}, o.aciklama), puan));
     }));
   ara.oninput = ciz; ciz();
   ekran.replaceChildren(el("h1", {}, "Oyun Mağazası"), ara, liste);
@@ -160,7 +165,7 @@ async function oyunSayfasi(o) {
   ekran.replaceChildren(
     el("button", {className:"geri", ariaLabel:"Geri", onclick:() => location.hash = ""}, "←"),
     el("div", {className:"ust"}, kapakYap(o), el("div", {}, el("h1", {}, o.ad), el("p", {}, "Sürüm " + o.surum))),
-    yuklemeDugmesi(o),
+    el("div", {className:"secenek"}, yuklemeDugmesi(o), ...(o.web ? [el("a", {className:"dugme oyna", href:o.web}, "Yüklemeden oyna")] : [])),
     el("h3", {}, "Oyundan görüntüler"),
     o.videolar.length + o.fotograflar.length ? galeri : el("p", {}, "Henüz görüntü eklenmedi."),
     el("h3", {}, "Açıklama"), el("p", {}, o.aciklama), alt);
