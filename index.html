@@ -24,8 +24,8 @@ button,.dugme{display:inline-block;background:var(--acc);color:var(--on);border:
 .secenek{display:flex;gap:10px}
 .secenek .dugme{flex:1;text-align:center;padding-left:8px;padding-right:8px}
 .oyna{background:none;color:var(--acc);border:2px solid var(--acc)}
-.galeri{display:flex;gap:10px;overflow-x:auto}
-.galeri img,.galeri video{height:260px;border-radius:12px}
+.galeri{display:flex;align-items:center;gap:10px;overflow-x:auto}
+.galeri img,.galeri video{flex:none;max-height:260px;max-width:85%;border-radius:12px}
 .yildiz{background:none;color:var(--acc);padding:4px 8px;font-size:2rem}
 .yorum{padding:10px 0;border-bottom:1px solid var(--line)}
 .cevap{margin-left:24px}
@@ -54,7 +54,8 @@ const OYUNLAR = [
   {id:"cizim", ad:"Online Çizim", aciklama:"Arkadaşlarınla beraber çiz ve eğlen. 3 boyutlu odalarda kendi tablolarına bak, arkadaşlarının odalarına gir ve onların da tablolarına bak. (Lütfen uygunsuz şekilde konuşmayın!)", surum:"3.0", kapak:"cizim.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Online.Cizim.V3.apk", fotograflar:[], videolar:[]},
   {id:"borsa", web:"https://bolsusamlisimit.github.io/SanalBorsa/", ad:"Sanal Borsa", aciklama:"Gerçekçi bir borsa simülatörü. (Oyun sanal parayla oynanır.)", surum:"2.0", kapak:"borsa.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Sanal.Borsa.V2.apk", fotograflar:[], videolar:[]},
   {id:"urbex", ad:"Urbex", aciklama:"Gerçekçi bir urbex simülatörü.", surum:"0.1", kapak:"urbex.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Urbex_v0.1_1797753257907.apk", fotograflar:[], videolar:[]},
-  {id:"fener", ad:"Deniz Feneri", aciklama:"Yaptığım ilk hikayeli oyun. Hikayesi hoşunuza gitmeyebilir ve kısa bir hikaye, sadece hikayeli bir oyun yapsam nasıl olur diye merak ettiğim için yaptığım bir oyun.", surum:"0.1", kapak:"fener.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Deniz_Feneri_v0.1_1798315582312.apk", fotograflar:[], videolar:[]}
+  {id:"fener", ad:"Deniz Feneri", aciklama:"Yaptığım ilk hikayeli oyun. Hikayesi hoşunuza gitmeyebilir ve kısa bir hikaye, sadece hikayeli bir oyun yapsam nasıl olur diye merak ettiğim için yaptığım bir oyun.", surum:"0.1", kapak:"fener.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Deniz_Feneri_v0.1_1798315582312.apk", fotograflar:[], videolar:[]},
+  {id:"huzur", ad:"Huzur Yolu", aciklama:"Huzurlu bir araba sürme oyunu.", surum:"0.1", kapak:"huzur.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Huzur_Yolu_v0.1_1798472636843.apk", fotograflar:["huzur1.jpg","huzur2.jpg","huzur3.jpg"], videolar:[]}
 ];
 
 // ===== VERİ =====
