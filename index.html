@@ -27,6 +27,10 @@ button,.dugme{display:inline-block;background:var(--acc);color:var(--on);border:
 .galeri{display:flex;align-items:center;gap:10px;overflow-x:auto}
 .galeri img,.galeri video{flex:none;max-height:260px;max-width:85%;border-radius:12px}
 .yildiz{background:none;color:var(--acc);padding:4px 8px;font-size:2rem}
+.tamekran{position:fixed;inset:0;z-index:10;background:#000;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.slayt{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+.slayt img{display:block;width:100%;height:100%;object-fit:contain}
+.carpi{position:fixed;z-index:11;top:12px;right:12px;background:#000a;color:#fff;width:44px;height:44px;padding:0;border-radius:50%}
 .yorum{padding:10px 0;border-bottom:1px solid var(--line)}
 .cevap{margin-left:24px}
 .geri{background:none;color:var(--fg);font-size:1.6rem;padding:0 12px 8px 0}
@@ -55,7 +59,8 @@ const OYUNLAR = [
   {id:"borsa", web:"https://bolsusamlisimit.github.io/SanalBorsa/", ad:"Sanal Borsa", aciklama:"Gerçekçi bir borsa simülatörü. (Oyun sanal parayla oynanır.)", surum:"2.0", kapak:"borsa.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Sanal.Borsa.V2.apk", fotograflar:[], videolar:[]},
   {id:"urbex", ad:"Urbex", aciklama:"Gerçekçi bir urbex simülatörü.", surum:"0.1", kapak:"urbex.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Urbex_v0.1_1797753257907.apk", fotograflar:[], videolar:[]},
   {id:"fener", ad:"Deniz Feneri", aciklama:"Yaptığım ilk hikayeli oyun. Hikayesi hoşunuza gitmeyebilir ve kısa bir hikaye, sadece hikayeli bir oyun yapsam nasıl olur diye merak ettiğim için yaptığım bir oyun.", surum:"0.1", kapak:"fener.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Deniz_Feneri_v0.1_1798315582312.apk", fotograflar:[], videolar:[]},
-  {id:"huzur", ad:"Huzur Yolu", aciklama:"Huzurlu bir araba sürme oyunu.", surum:"0.1", kapak:"huzur.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Huzur_Yolu_v0.1_1798472636843.apk", fotograflar:["huzur1.jpg","huzur2.jpg","huzur3.jpg"], videolar:[]}
+  {id:"huzur", ad:"Huzur Yolu", aciklama:"Huzurlu bir araba sürme oyunu.", surum:"0.1", kapak:"huzur.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/Huzur_Yolu_v0.1_1798472636843.apk", fotograflar:["huzur1.jpg","huzur2.jpg","huzur3.jpg"], videolar:[]},
+  {id:"istanbul", web:"https://bolsusamlisimit.github.io/IstanbulKosusu/", ad:"İstanbul Koşusu", aciklama:"Türk yapımı Subway Surf!", surum:"0.2", kapak:"istanbul.jpg", apk:"https://github.com/BolSusamliSimit/Oyunlar/releases/download/v1/_stanbul_Ko_usu_v0.2_1798792130617.apk", fotograflar:["istanbul1.jpg","istanbul2.jpg","istanbul3.jpg"], videolar:[]}
 ];
 
 // ===== VERİ =====
@@ -71,7 +76,9 @@ async function yerelDepo() {
     puanla: async (id, puan) => { const v = al(id); v.puanlar[ben] = puan; koy(id, v) },
     yorumla: async (id, y) => { const v = al(id); v.yorumlar.push({...y, id:String(Date.now()), uid:ben, begenenler:[]}); koy(id, v) },
     begen: async (id, y) => { const v = al(id), h = v.yorumlar.find(x => x.id === y.id);
-      h.begenenler = h.begenenler.includes(ben) ? [] : [ben]; koy(id, v) }
+      h.begenenler = h.begenenler.includes(ben) ? [] : [ben]; koy(id, v) },
+    duzenle: async (id, y, metin) => { const v = al(id); Object.assign(v.yorumlar.find(x => x.id === y.id), {metin, duzenlendi:true}); koy(id, v) },
+    sil: async (id, y) => { const v = al(id); v.yorumlar = v.yorumlar.filter(x => x.id !== y.id); koy(id, v) }
   };
 }
 
@@ -91,7 +98,9 @@ async function ortakDepo() {
     puanla: (id, puan) => F.setDoc(F.doc(db,"oyunlar",id,"puanlar",ben), {puan}),
     yorumla: (id, y) => F.addDoc(kol(id,"yorumlar"), {...y, uid:ben, begenenler:[]}),
     begen: (id, y) => F.updateDoc(F.doc(db,"oyunlar",id,"yorumlar",y.id),
-      {begenenler: y.begenenler.includes(ben) ? F.arrayRemove(ben) : F.arrayUnion(ben)})
+      {begenenler: y.begenenler.includes(ben) ? F.arrayRemove(ben) : F.arrayUnion(ben)}),
+    duzenle: (id, y, metin) => F.updateDoc(F.doc(db,"oyunlar",id,"yorumlar",y.id), {metin, duzenlendi:true}),
+    sil: (id, y) => F.deleteDoc(F.doc(db,"oyunlar",id,"yorumlar",y.id))
   };
 }
 
@@ -157,12 +166,24 @@ function yuklemeDugmesi(o) {
   return d;
 }
 
+// Fotoğraflar tam ekran; sağa sola kaydırılır. Telefonun geri tuşu da kapatır.
+function tamEkran(o, sira) {
+  const kutu = el("div", {className:"tamekran"}, ...o.fotograflar.map(src => el("div", {className:"slayt"}, el("img", {src, alt:o.ad}))));
+  const carpi = el("button", {className:"carpi", ariaLabel:"Kapat", onclick:() => history.back()}, "✕");
+  const kapat = () => { kutu.remove(); carpi.remove(); document.body.style.overflow = ""; removeEventListener("popstate", kapat) };
+  history.pushState({galeri:true}, "");
+  addEventListener("popstate", kapat);
+  document.body.style.overflow = "hidden";
+  document.body.append(kutu, carpi);
+  kutu.scrollLeft = sira * kutu.clientWidth;
+}
+
 async function oyunSayfasi(o) {
   const benimSira = ++sira;
   const alt = el("div", {}, el("p", {}, "Yorumlar yükleniyor..."));
   const galeri = el("div", {className:"galeri"},
     ...o.videolar.map(src => el("video", {src, controls:true, preload:"metadata"})),
-    ...o.fotograflar.map(src => el("img", {src, alt:o.ad + " ekran görüntüsü"})));
+    ...o.fotograflar.map((src, i) => el("img", {src, alt:o.ad + " ekran görüntüsü", onclick:() => tamEkran(o, i)})));
   ekran.replaceChildren(
     el("button", {className:"geri", ariaLabel:"Geri", onclick:() => location.hash = ""}, "←"),
     el("div", {className:"ust"}, kapakYap(o), el("div", {}, el("h1", {}, o.ad), el("p", {}, "Sürüm " + o.surum))),
@@ -193,14 +214,31 @@ async function oyunSayfasi(o) {
       }}, "Gönder");
       return el("div", {}, ad, metin, gonder);
     };
+    const duzenleAc = (kutu, y) => {
+      if (kutu.querySelector(":scope > .duzenle")) return;
+      const metin = el("textarea", {value:y.metin, maxLength:500, rows:3, ariaLabel:"Yorumu düzenle"});
+      const alan = el("div", {className:"duzenle"}, metin,
+        el("button", {onclick:() => {
+          if (!metin.value.trim()) return alert("Yorum boş olamaz.");
+          depo.duzenle(o.id, y, metin.value.trim()).then(yenile).catch(hata);
+        }}, "Kaydet"),
+        el("button", {className:"ince", onclick:() => alan.remove()}, "Vazgeç"));
+      kutu.append(alan);
+    };
     const yorum = (y, ana) => {
-      const kutu = el("div", {className:"yorum" + (ana ? "" : " cevap")}, el("b", {}, y.ad), el("p", {}, y.metin),
+      const kutu = el("div", {className:"yorum" + (ana ? "" : " cevap")}, el("b", {}, y.ad), el("p", {}, y.metin + (y.duzenlendi ? " (düzenlendi)" : "")),
         el("button", {className:"ince", onclick:() => depo.begen(o.id, y).then(yenile).catch(hata)},
           (y.begenenler.includes(depo.ben) ? "♥ " : "♡ ") + y.begenenler.length));
       if (ana) {
         const ac = el("button", {className:"ince", onclick:() => { ac.disabled = true; kutu.append(form(y.id, "Cevabın")) }}, "Cevapla");
         kutu.append(ac);
       }
+      if (y.uid === depo.ben) kutu.append(
+        el("button", {className:"ince", onclick:() => duzenleAc(kutu, y)}, "Düzenle"),
+        el("button", {className:"ince", onclick:() => {
+          if (confirm(ana ? "Yorumun kalıcı olarak silinsin mi? Altındaki cevaplar da görünmez olur." : "Cevabın kalıcı olarak silinsin mi?"))
+            depo.sil(o.id, y).then(yenile).catch(hata);
+        }}, "Sil"));
       return kutu;
     };
     const liste = v.yorumlar.filter(y => !y.ust).reverse().flatMap(y =>
